@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Digitális elektronika kvíz</title>
+
+<style>
+
+body{
+font-family:Arial,sans-serif;
+background:#0f172a;
+color:white;
+margin:0;
+padding:20px;
+}
+
+.container{
+max-width:1000px;
+margin:auto;
+background:#1e293b;
+padding:25px;
+border-radius:15px;
+box-shadow:0 0 20px rgba(0,0,0,.4);
+}
+
+h1{
+text-align:center;
+color:#38bdf8;
+}
+
+.question{
+margin-bottom:25px;
+padding:15px;
+background:#334155;
+border-radius:10px;
+transition:0.3s;
+}
+
+button{
+background:#38bdf8;
+border:none;
+padding:12px 20px;
+border-radius:8px;
+font-size:16px;
+font-weight:bold;
+cursor:pointer;
+}
+
+button:hover{
+background:#0ea5e9;
+}
+
+.result{
+margin-top:25px;
+font-size:22px;
+text-align:center;
+font-weight:bold;
+}
+
+.correct{
+color:#22c55e;
+}
+
+.wrong{
+color:#ef4444;
+}
+
+.feedback{
+margin-top:10px;
+font-weight:bold;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>Digitális elektronika kvíz</h1>
+
+<form id="quizForm"></form>
+
+<div style="text-align:center">
+<button type="button" onclick="checkQuiz()">Kvíz kiértékelése</button>
+</div>
+
+<div id="result" class="result"></div>
+
+</div>
+
+<script>
+
+const questions=[
+
+{
+question:"1. Mi a különbség analóg és digitális jel között?",
+answers:[
+"Az analóg folytonos, a digitális diszkrét állapotokat használ",
+"A digitális mindig gyorsabb",
+"Az analóg csak hangátvitelre használható"
+],
+correct:0
+},
+
+{
+question:"2. Mi a tranzisztor fő feladata?",
+answers:[
+"Kapcsolóként és erősítőként működhet",
+"Csak feszültségmérésre használható",
+"Kizárólag memória tárolására szolgál"
+],
+correct:0
+},
+
+{
+question:"3. Mikor ad logikai 1-et egy ÉS (AND) kapu?",
+answers:[
+"Ha minden bemenete 1",
+"Ha legalább egy bemenete 1",
+"Ha minden bemenet különböző"
+],
+correct:0
+},
+
+{
+question:"4. Mi a különbség OR és XOR között?",
+answers:[
+"Az XOR csak különböző bemeneteknél ad 1-et",
+"Az OR mindig csak egy bemenetet kezel",
+"Az XOR minden esetben invertál"
+],
+correct:0
+},
+
+{
+question:"5. Mi az a NAND kapu?",
+answers:[
+"Az AND kapu negált kimenete",
+"Az OR kapu speciális változata",
+"Az XOR és NOR kombinációja"
+],
+correct:0
+},
+
+{
+question:"6. Mit tárol egy Flip-Flop?",
+answers:[
+"Egyetlen bitet",
+"Egy teljes bájtot",
+"Egy memóriaoldalt"
+],
+correct:0
+},
+
+{
+question:"7. Mi az órajel szerepe?",
+answers:[
+"Szinkronizálja a digitális áramkörök működését",
+"Csökkenti a feszültséget",
+"Növeli a RAM méretét"
+],
+correct:0
+},
+
+{
+question:"8. Mi az impulzus?",
+answers:[
+"Rövid idejű jelváltozás",
+"Állandó feszültség",
+"Váltakozó áramú motorjel"
+],
+correct:0
+},
+
+{
+question:"9. Mit jelent a kitöltési tényező?",
+answers:[
+"A jel aktív idejének aránya a teljes periódushoz",
+"A jel frekvenciája",
+"A feszültség maximális értéke"
+],
+correct:0
+},
+
+{
+question:"10. Miért fontos a digitális elektronika a számítógépekben?",
+answers:[
+"Mert bináris működést biztosít",
+"Mert analóg jeleket generál",
+"Mert helyettesíti a processzort"
+],
+correct:0
+},
+
+{
+question:"11. Melyik kapu ad 1-et, ha legalább egy bemenete 1?",
+answers:[
+"OR",
+"NAND",
+"XOR"
+],
+correct:0
+},
+
+{
+question:"12. Melyik logikai kapu használható univerzális kapuként?",
+answers:[
+"NAND",
+"XOR",
+"OR"
+],
+correct:0
+},
+
+{
+question:"13. Mit jelent a bináris számrendszer?",
+answers:[
+"Két állapotot használ",
+"Tíz számjegyet használ",
+"Tizenhatos alapú"
+],
+correct:0
+},
+
+{
+question:"14. Mi a Flip-Flop gyakori felhasználása?",
+answers:[
+"Regiszterek és memóriaáramkörök",
+"Feszültségszabályozás",
+"Hangkártyák működtetése"
+],
+correct:0
+},
+
+{
+question:"15. Mi történik magasabb órajel esetén?",
+answers:[
+"Több művelet hajtható végre adott idő alatt",
+"A memória mérete nő",
+"A háttértár gyorsul automatikusan"
+],
+correct:0
+}
+
+];
+
+const form=document.getElementById("quizForm");
+
+questions.forEach((q,index)=>{
+
+let html=`<div class="question">
+<h3>${q.question}</h3>`;
+
+q.answers.forEach((a,i)=>{
+
+html+=`
+<label>
+<input type="radio" name="q${index}" value="${i}">
+${a}
+</label><br>`;
+
+});
+
+html+="</div>";
+
+form.innerHTML+=html;
+
+});
+
+function checkQuiz(){
+
+let score=0;
+
+document.querySelectorAll(".feedback").forEach(el=>el.remove());
+
+document.querySelectorAll(".question").forEach(q=>{
+q.style.border="none";
+});
+
+questions.forEach((q,index)=>{
+
+let selected=document.querySelector(`input[name=q${index}]:checked`);
+let box=document.querySelectorAll(".question")[index];
+
+if(selected && parseInt(selected.value)==q.correct){
+
+score++;
+
+box.style.border="3px solid #22c55e";
+
+let feedback=document.createElement("div");
+feedback.className="feedback";
+feedback.style.color="#22c55e";
+feedback.innerHTML="✔ Helyes válasz";
+
+box.appendChild(feedback);
+
+}else{
+
+box.style.border="3px solid #ef4444";
+
+let feedback=document.createElement("div");
+feedback.className="feedback";
+feedback.style.color="#ef4444";
+
+feedback.innerHTML=`✖ Helyes válasz: <b>${q.answers[q.correct]}</b>`;
+
+box.appendChild(feedback);
+
+}
+
+});
+
+const result=document.getElementById("result");
+
+result.innerHTML=`Eredmény: ${score}/${questions.length}`;
+
+if(score>=13){
+
+result.className="result correct";
+result.innerHTML+="<br>Kiváló! A logikai kapuk ma együttműködnek veled.";
+
+}
+else if(score>=8){
+
+result.className="result";
+result.innerHTML+="<br>Nem rossz. Valahol egy Flip-Flop még bizonytalan állapotban rezeg.";
+
+}
+else{
+
+result.className="result wrong";
+result.innerHTML+="<br>Gyakorlás szükséges. Egy NAND kapu most csendben ítélkezik.";
+
+}
+
+}
+
+</script>
+
+</body>
+</html>
